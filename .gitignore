@@ -1,0 +1,7 @@
+# 依赖与本地打包产物
+node_modules/
+*.tgz
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db

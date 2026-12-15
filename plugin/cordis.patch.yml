@@ -1,0 +1,12 @@
+# dsh-workspace-migrator 的 bundle patch：只插一行 Host 插件。
+# Client 半（设置面板里的「工作区迁移」区块）由 package.json 的 dsh.client 声明，不在这里出现。
+- insert:
+    - id: workspace-migrator
+      name: dsh-workspace-migrator
+      config:
+        # 迁移状态/日志目录；空 = %USERPROFILE%\.dsh\workspace-migrator
+        stateDir: ''
+        # 启动后自动续跑「等待重启」的迁移的窗口（毫秒）；0 = 关闭自动续跑
+        resumeWindowMs: 30000
+        # 写接口（预检/迁移/删除/移除记录）的同源校验；true = 关闭校验（不建议，仅在面板被跨源嵌入时使用）
+        allowCrossSite: false

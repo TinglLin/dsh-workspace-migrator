@@ -1,0 +1,60 @@
+{
+  "name": "dsh-workspace-migrator",
+  "version": "0.1.0",
+  "description": "工作区迁移：本机把一个工作区（及其子工作区）复制迁移到新路径，自动改写会话头 cwd 与注册表路径，迁移成功后可一键删除原工作区文件",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "workspace",
+    "migration",
+    "plugin",
+    "windows"
+  ],
+  "author": "Tingllin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TinglLin/dsh-workspace-migrator.git",
+    "directory": "plugin"
+  },
+  "homepage": "https://github.com/TinglLin/dsh-workspace-migrator#readme",
+  "bugs": {
+    "url": "https://github.com/TinglLin/dsh-workspace-migrator/issues"
+  },
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib/*.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.15.0",
+    "dsh": "^0.3.0-rc.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
+    }
+  }
+}
