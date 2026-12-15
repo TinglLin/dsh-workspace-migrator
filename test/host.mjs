@@ -8,7 +8,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, realpath, stat } from 'node:fs
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const LIB = new URL('../plugin/lib/', import.meta.url)
+const LIB = new URL('../lib/', import.meta.url)
 const { apply } = await import(new URL('host.js', LIB).href)
 
 let failures = 0

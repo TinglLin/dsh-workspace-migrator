@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
 
-const LIB = new URL('../plugin/lib/', import.meta.url)
+const LIB = new URL('../lib/', import.meta.url)
 const { projectKeyFor, encodeSegmentFor, generationVersionOf } = await import(new URL('session-paths.js', LIB).href)
 const { runMigration, planMigration, deleteSource } = await import(new URL('migrate.js', LIB).href)
 const { readLogHeader, scanZstdFrames } = await import(new URL('zstd-frame.js', LIB).href)

@@ -1,6 +1,6 @@
 # 工作区迁移插件 · 归档说明
 
-> 归档日期：2026-12-15。插件本体与用法见 [`plugin/README.md`](plugin/README.md)，自测见 [`test/README.md`](test/README.md)。
+> 归档日期：2026-12-15。插件本体与用法见 [`README.md`](README.md)，自测见 [`test/README.md`](test/README.md)。
 
 ## 一、起因：手动迁移工作区把 DSH 弄挂了（2026-12-14）
 
@@ -23,11 +23,11 @@
 
 ## 二、插件：dsh-workspace-migrator
 
-- 位置：`dsh-workspace\dsh-workspace-migrator\plugin\`；以 `link:` 依赖登记在
-  `~/.dsh/profiles/desktop/package.json`，`node_modules` 里是 junction，**改代码后重启 DSH 即生效**（不用重跑 `pnpm install`）。
+- 位置：`dsh-workspace\dsh-workspace-migrator\`（仓库根即包根）。归档时以 `link:` 依赖登记在
+  `~/.dsh/profiles/desktop/package.json`；发布后改为从 GitHub 固定提交安装。
 - 只有一个功能：把一个工作区文件夹（连同子工作区与会话）**整体复制**到「目标目录\落地文件夹名」。
   会话头 `cwd`、会话存储目录、注册表路径、投影缓存全部自动改写，侧边栏免重启生效。
-- 落点规则、拒绝项与警告见 `plugin/README.md` 的规则表；要点：目标目录只当父目录（可非空），
+- 落点规则、拒绝项与警告见 `README.md` 的规则表；要点：目标目录只当父目录（可非空），
   **落点必须不存在或为空**；目标是源内部 / 落点等于源 / 落点非空 / 落点撞上另一个工作区 一律拒绝。
 - 交互：「预检」只读（不复制、不搬会话、不改注册表、不写状态文件），完成后明确显示通过 / 失败；
   「开始迁移」默认置灰，**只有预检通过才高亮可点**；改动任一输入即作废预检结果。
@@ -58,14 +58,14 @@
 ## 三·五、发布准备（2026-12-15 补）
 
 - `package.json`：去掉 `private`，补 `license` / `keywords` / `author` / `publishConfig.access=public`；
-  `repository.url` 指向 `https://github.com/TinglLin/dsh-workspace-migrator`（包位于仓库的 `plugin/` 子目录），
+  `repository.url` 指向 `https://github.com/TinglLin/dsh-workspace-migrator`（v0.1.1 起包位于仓库根目录），
   并声明 `engines.dsh = ^0.3.0-rc.2`、`engines.node = >=22.15.0`。
-- 新增 `plugin/LICENSE`（MIT）；`npm pack --dry-run` 清单 11 个文件（LICENSE / README / cordis.patch.yml /
+- 新增 `LICENSE`（MIT）；`npm pack --dry-run` 清单 11 个文件（LICENSE / README / cordis.patch.yml /
   icon.svg / index.js / lib 5 个 / package.json），`test/` 与 `ARCHIVE.md` 不会进包。
 - 安全加固：写接口（plan / migrate / delete-source / dismiss）只接受同源 POST + JSON
   （405 / 415 / 403 `WM_CROSS_SITE` / 403 `WM_CROSS_ORIGIN`）；`cordis.patch.yml` 里 `allowCrossSite: true` 可关闭（不建议）。
 - 崩溃恢复：启动时把遗留的 `running` 记录标记为 `failed` 并提示去 `work/backup` 核对（不自动回滚，避免二次破坏）。
-- 仍建议发布前在干净 profile 里用 `npm pack` 出来的 tarball 实装跑一次（本机目前是 junction 安装）。
+- 已在隔离的临时 profile 中从 GitHub 安装固定提交并通过 `--dump-config` 验证；`v0.1.0` 的包位于子目录，插件页直接填仓库地址无法安装，`v0.1.1` 已把包移到仓库根解决。
 
 ## 四、当前状态与遗留
 
@@ -78,10 +78,12 @@
 - `global.archivedSessionIds` 里仍有 2 个 id 指向已删除的孤儿会话（`session-6e1805f6-…`、`session-fe8d1845-…`），
   宿主会忽略未知 id，无害；要清掉的话需在 DSH 关闭时改 `storages/workspace.json`（运行中改会被内存态覆盖）。
 - 父目录 `dsh-workspace` 是 git 仓库，但其 `.gitignore` 忽略了整个 `00_dsh/dsh-workspace/`；
-  `dsh-workspace-migrator/` 已单独初始化为独立 Git 仓库（`main` 分支、`v0.1.0` 标签），与父仓库互不影响。
+  `dsh-workspace-migrator/` 已单独初始化为独立 Git 仓库（`main` 分支，`v0.1.0`、`v0.1.1` 标签），与父仓库互不影响。
 
 ## 五、经验（别再踩）
 
 - 会话日志永远不要整包重压缩；只改 frame0，改完自检帧数与尾部字节。
 - 改工作区注册表 `path` 之前，先把会话搬到新 `cwd`，否则 `sessionIds` 会被永久裁掉。
 - 「手动挪文件夹」不会同步 `cwd` / 注册表 / 投影缓存，会话会立刻掉出分组——移动工作区请用插件。
+- DSH 插件页的 GitHub 仓库安装要求 `package.json` 位于仓库根；包放在子目录时用 GUI 安装会报 `ERR_PNPM_FETCH_404`。
+- pnpm 移除以 `link:` 安装的依赖时会清空被链接的源目录；唯一源码必须先入库，尽量用 tarball 或独立测试 profile 试装。

@@ -14,7 +14,7 @@ import { homedir, tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import zlib from 'node:zlib'
 
-const LIB = new URL('../plugin/lib/', import.meta.url)
+const LIB = new URL('../lib/', import.meta.url)
 const { projectKeyFor } = await import(new URL('session-paths.js', LIB).href)
 const { isUnder, planMigration } = await import(new URL('migrate.js', LIB).href)
 const { readHeaderFrame, rewriteFrame0CwdInMemory, scanZstdFrames } = await import(new URL('zstd-frame.js', LIB).href)
