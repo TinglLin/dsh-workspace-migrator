@@ -1,11 +1,12 @@
 {
   "name": "dsh-workspace-migrator",
-  "version": "0.1.1",
-  "description": "工作区迁移：本机把一个工作区（及其子工作区）复制迁移到新路径，自动改写会话头 cwd 与注册表路径，迁移成功后可一键删除原工作区文件",
+  "version": "0.2.0",
+  "description": "工作区与会话迁移：本机把一个工作区（及其子工作区）整体复制迁移到新路径，或把一个具体会话移动到另一个已注册工作区；自动改写会话头 cwd、会话目录、投影缓存与注册表归属，工作区迁移成功后可一键删除原工作区文件",
   "keywords": [
     "dsh",
     "deepseek-harness",
     "workspace",
+    "session",
     "migration",
     "plugin",
     "windows"

@@ -1,10 +1,11 @@
 /**
  * 真实数据只读回归 —— 只读，不改任何 DSH 数据。
  *
- * 校验三件事：
+ * 校验四件事：
  *   1. projectKey / 会话目录推导与真实 sessions 目录完全一致
  *   2. frame0 改写只动第 1 帧、其余字节逐位不变、整本仍可解码
  *   3. planMigration 在真实注册表 + 真实会话上能正确列出落点、受影响会话与子工作区
+ *   4. planSessionMove / listSessionSummaries 在真实数据上只读可用
  *
  * 数据根默认 ~/.dsh，可用环境变量 DSH_HOME 覆盖；找不到数据就跳过（退出码 0）。
  * 运行见同目录 README.md。
@@ -15,8 +16,9 @@ import { basename, join } from 'node:path'
 import zlib from 'node:zlib'
 
 const LIB = new URL('../lib/', import.meta.url)
-const { projectKeyFor } = await import(new URL('session-paths.js', LIB).href)
+const { projectKeyFor, encodeSegmentFor } = await import(new URL('session-paths.js', LIB).href)
 const { isUnder, planMigration } = await import(new URL('migrate.js', LIB).href)
+const { planSessionMove, listSessionSummaries } = await import(new URL('session-migrate.js', LIB).href)
 const { readHeaderFrame, rewriteFrame0CwdInMemory, scanZstdFrames } = await import(new URL('zstd-frame.js', LIB).href)
 
 const DSH_HOME = process.env.DSH_HOME || join(homedir(), '.dsh')
@@ -97,6 +99,11 @@ const fakeReg = {
   list: () => Object.entries(wsDoc.tables.workspaces).map(([id, r]) => ({
     id, title: r.title, path: r.path, sessionIds: r.sessionIds,
   })),
+  archivedSessionIds: wsDoc.global.archivedSessionIds || [],
+  get: (id) => {
+    const r = wsDoc.tables.workspaces[id]
+    return r ? { id, title: r.title, path: r.path, sessionIds: r.sessionIds } : undefined
+  },
 }
 const fakeSp = { root: SESSIONS, list: async () => entries }
 
@@ -124,6 +131,44 @@ for (const ws of fakeReg.list()) {
 
 /* ---------- 4. 边界 ---------- */
 check('isUnder 大小写不敏感', isUnder('C:\\A\\B', 'c:\\a'))
+
+/* ---------- 3b. 会话级预检 / 列表（真实数据，只读） ---------- */
+{
+  const wss = fakeReg.list()
+  const summaries = await listSessionSummaries({ sp: fakeSp, reg: fakeReg })
+  check('会话摘要：数量与真实日志一致', summaries.length === entries.length, `${summaries.length}/${entries.length}`)
+  check('会话摘要：有标题的会话来自投影缓存',
+    summaries.filter((s) => typeof s.title === 'string' && s.title.length > 0).length > 0)
+  check('会话摘要：归档标记来自注册表', summaries.some((s) => s.archived === true))
+
+  const sourceWs = wss.find((w) => w.sessionIds.length > 0)
+  const targetWs = wss.find((w) => w.id !== (sourceWs && sourceWs.id))
+  if (sourceWs && targetWs) {
+    let picked = null
+    for (const sid of sourceWs.sessionIds) {
+      let plan
+      try { plan = await planSessionMove({ sp: fakeSp, reg: fakeReg, sessionId: sid, targetWorkspaceId: targetWs.id }) } catch { continue }
+      if (plan.locatable) { picked = plan; break }
+    }
+    if (picked) {
+      check('[会话预检] 新 cwd = 目标工作区 path', picked.newCwd === targetWs.path, `${picked.newCwd} <- ${picked.sessionId}`)
+      check('[会话预检] 旧工作区 = 现工作区', picked.oldWorkspace && picked.oldWorkspace.id === sourceWs.id)
+      check('[会话预检] 目标目录推导一致',
+        picked.targetDir === join(SESSIONS, projectKeyFor(targetWs.path), encodeSegmentFor(picked.sessionId)), String(picked.targetDir))
+      check('[会话预检] 预检明确标记 alreadyAtTarget / needsRepair 布尔值',
+        typeof picked.alreadyAtTarget === 'boolean' && typeof picked.needsRepair === 'boolean')
+      // 只读校验：预检后重新从磁盘读取该会话 header，cwd 必须仍是原值
+      const logFile = logs.find((file) => file.endsWith('session-' + picked.sessionId.replace(/^session-/, '') + '\\session.v4.jsonl.zstd'))
+        || logs.find((file) => file.includes(picked.sessionId))
+      if (logFile) {
+        const headerNow = readHeaderFrame(await readFile(logFile)).header
+        check('[会话预检] 不修改磁盘 header', headerNow.cwd === picked.oldCwd, headerNow.cwd)
+      }
+    } else {
+      console.log('跳过：真实注册表里没有可定位的会话样本')
+    }
+  }
+}
 
 const firstWs = fakeReg.list()[0]
 if (firstWs) {
