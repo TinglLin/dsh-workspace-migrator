@@ -129,14 +129,14 @@ https://github.com/TinglLin/dsh-workspace-migrator
 也可以使用命令行（把 `desktop` 换成实际使用的 profile 名）：
 
 ```powershell
-dsh plugin --profile desktop add "github:TinglLin/dsh-workspace-migrator#v0.1.1"
+dsh plugin --profile desktop add "github:TinglLin/dsh-workspace-migrator#v0.2.0"
 ```
 
-`#v0.1.1` 是版本标签；需要严格复现时换成对应的完整 40 位提交 SHA。`#main` 会安装最新代码，但上游后续提交会改变安装内容。如果本机无法直接访问 GitHub HTTPS，可改用 SSH 地址 `git+ssh://git@github.com/TinglLin/dsh-workspace-migrator.git#<提交 SHA>`。
+`#v0.2.0` 是版本标签；需要严格复现时换成对应的完整 40 位提交 SHA。`#main` 会安装最新代码，但上游后续提交会改变安装内容。如果本机无法直接访问 GitHub HTTPS，可改用 SSH 地址 `git+ssh://git@github.com/TinglLin/dsh-workspace-migrator.git#<提交 SHA>`。
 
 > `v0.1.1` 起插件位于仓库根目录；早期的 `v0.1.0` 把包放在 `plugin/` 子目录，不能被插件页的仓库地址直接识别。
 >
-> `v0.1.1` 及更早版本只有工作区迁移；**会话迁移从 `v0.2.0` 开始**。若远端仓库尚未发布 0.2.0，请使用下面的离线 tarball 安装。
+> `v0.1.1` 及更早版本只有工作区迁移；**会话迁移从 `v0.2.0` 开始**。
 
 ### 离线 tarball 安装
 
